@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEIOS DAS ESTRADA MC - Financeiro - V1 AZUL</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#111;padding:20px;color:#333}
+#telaLogin{position:fixed;inset:0;background:#111;display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+#telaLogin.escondido{display:none}
+.login-box{background:#1a1a1a;border:2px solid #2244ff;border-radius:20px;padding:35px 30px;width:100%;max-width:380px;text-align:center}
+.login-box h1{font-size:26px;color:#2244ff;line-height:1.2}
+.login-box h1 span{color:#fff;font-size:18px}
+.login-box p{color:#aaa;font-size:13px;margin:8px 0 20px}
+.login-box label{font-size:12px;font-weight:700;color:#fff;display:block;text-align:left;margin:12px 0 6px;text-transform:uppercase}
+.login-box input{width:100%;padding:13px 14px;border:1px solid #444;border-radius:10px;font-size:15px;background:#222;color:#fff}
+.btn-login{width:100%;padding:14px;border:none;border-radius:10px;background:#2244ff;color:#fff;font-weight:900;font-size:16px;cursor:pointer;margin-top:18px}
+.erro-login{color:#ff5252;font-size:13px;font-weight:700;margin-top:10px;display:none}
+.container{max-width:1150px;margin:0 auto}
+header{background:#1a1a1a;color:#fff;padding:20px 28px;border-radius:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;border-bottom:5px solid #2244ff}
+header h1{font-size:26px} header h1 span{color:#2244ff} header p{color:#aaa;font-size:13px;margin-top:4px}
+.badge{background:#2244ff;color:#fff;padding:7px 14px;border-radius:20px;font-weight:900;font-size:13px}
+.btn-sair{background:#fff;color:#111;border:none;padding:7px 14px;border-radius:20px;font-weight:800;font-size:12px;cursor:pointer;margin-top:6px}
+.tabs{display:flex;gap:10px;margin-top:20px}
+.tab{flex:1;padding:16px;border:none;border-radius:12px 12px 0 0;cursor:pointer;font-weight:800;font-size:16px;background:#2a2a2a;color:#aaa}
+.tab.ativa{background:#fff;color:#111}
+.tab span{background:#2244ff;color:#fff;padding:2px 9px;border-radius:20px;font-size:12px;margin-left:6px}
+.card{background:#fff;border-radius:0 0 15px 15px;padding:25px}
+.card.top{border-radius:15px}
+.card h2{font-size:18px;color:#111;margin-bottom:18px;border-left:4px solid #2244ff;padding-left:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{font-size:13px;font-weight:700;color:#333;display:block;margin-bottom:6px;text-transform:uppercase}
+input,select{width:100%;padding:12px 14px;border:1px solid #d0d7de;border-radius:10px;font-size:15px;background:#fff}
+.btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.btn{padding:13px 24px;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-size:15px}
+.btn-primary{background:#111;color:#fff} .btn-limpar{background:#eef1f4;color:#333} .btn-orange{background:#2244ff;color:#fff} .btn-green{background:#00c853;color:#fff}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#f8f9fb;border:1px solid #e5e8ec;border-radius:12px;padding:16px;text-align:center}
+.kpi b{font-size:28px;display:block;color:#111} .kpi span{font-size:12px;color:#666;text-transform:uppercase;font-weight:700}
+.kpi.verde b{color:#00a651} .kpi.vermelho b{color:#c3002f} .kpi.laranja b{color:#2244ff}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.filtros input,.filtros select{width:auto;flex:1;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#111;color:#fff;padding:12px;text-align:left}
+td{padding:12px;border-bottom:1px solid #eee;vertical-align:middle}
+.tag{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag-pago{background:#d6ffd6;color:#0a6b0a} .tag-atraso{background:#ffdddd;color:#a00}
+.acao{padding:6px 10px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:700;margin-right:5px}
+.aniver{background:#eef2ff;border:1px solid #b8c6ff;border-radius:12px;padding:15px;margin-bottom:15px}
+.aniver b{color:#0f1e4d}
+footer{text-align:center;padding:18px;color:#888;font-size:12px}
+footer b{color:#2244ff;letter-spacing:2px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
+.modal-overlay.aberto{display:flex}
+.modal{background:#fff;border-radius:15px;padding:25px;width:100%;max-width:480px}
+.modal h3{color:#111;margin-bottom:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr} header h1{font-size:20px}}
+</style>
+</head>
+<body>
+
+<div id="telaLogin">
+  <div class="login-box">
+    <div style="font-size:60px">🏍️</div>
+    <h1>VEIOS DAS<br>ESTRADA <span>MC</span></h1>
+    <p>Gestão Financeira • Acesso Restrito</p>
+    <label>👤 Usuário</label>
+    <input type="text" id="loginUsuario" placeholder="Digite seu usuário">
+    <label>🔒 Senha</label>
+    <input type="password" id="loginSenha" placeholder="Digite sua senha" onkeypress="if(event.key==='Enter') fazerLogin()">
+    <div class="erro-login" id="erroLogin">❌ Usuário ou senha incorretos!</div>
+    <button class="btn-login" onclick="fazerLogin()">ENTRAR ➜</button>
+    <p style="margin-top:18px;font-size:11px;color:#666">VEIOS DAS ESTRADA MC • Desde 2016 • V1 AZUL</p>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <div><h1>🏍️ VEIOS DAS <span>ESTRADA MC</span></h1><p>Gestão Financeira • Mensalidade R$ 70,00 • Sub-Diretoria Financeira</p></div>
+    <div style="text-align:right"><div class="badge" id="mesAtual">DEZEMBRO 2026</div><p style="color:#fff;margin-top:8px;font-size:13px">Olá, <b id="nomeLogado">Veiosdaestrada</b></p><button class="btn-sair" onclick="sair()">🚪 Sair</button></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab ativa" id="tabBtn1" onclick="trocarAba(1)">👥 Integrantes <span id="countAba1">0</span></button>
+    <button class="tab" id="tabBtn2" onclick="trocarAba(2)">💰 Mensalidades <span id="countAba2">0</span></button>
+    <button class="tab" id="tabBtn3" onclick="trocarAba(3)">📊 Relatório <span id="countAba3">0</span></button>
+  </div>
+
+  <div id="aba1">
+    <div class="card">
+      <h2>👥 Cadastrar Novo Integrante</h2>
+      <div class="grid">
+        <div><label>👤 Nome Completo *</label><input type="text" id="nome" placeholder="Ex: João da Silva"></div>
+        <div><label>🏙️ Cidade *</label><input type="text" id="cidade" placeholder="Ex: Resende - RJ"></div>
+        <div><label>🎂 Data de Nascimento *</label><input type="date" id="nascimento"></div>
+        <div><label>📱 WhatsApp / Telefone</label><input type="text" id="telefone" placeholder="(24) 99999-9999"></div>
+        <div><label>🏍️ Cargo / Função</label><select id="cargo"><option value="Membro">Membro</option><option value="Presidente">Presidente</option><option value="Vice-Presidente">Vice-Presidente</option><option value="Diretor Financeiro">Diretor Financeiro</option><option value="Sub-Diretor Financeiro">Sub-Diretor Financeiro</option><option value="Secretário">Secretário</option><option value="Diretor de Eventos">Diretor de Eventos</option><option value="Road Captain">Road Captain</option></select></div>
+        <div><label>📅 Data de Entrada no MC</label><input type="date" id="dataEntrada"></div>
+      </div>
+      <div class="btns"><button class="btn btn-primary" onclick="salvarIntegrante()">💾 SALVAR INTEGRANTE</button><button class="btn btn-limpar" onclick="limparForm()">Limpar</button></div>
+    </div>
+    <div class="card top" style="margin-top:20px">
+      <h2>🎂 Aniversariantes do Mês</h2>
+      <div id="aniversariantes"></div>
+      <h2 style="margin-top:20px">🔍 Lista de Integrantes</h2>
+      <div class="filtros"><input type="text" id="busca" placeholder="🔍 Buscar nome ou cidade..." oninput="renderizar()"><select id="filtroCidade" onchange="renderizar()"><option value="">Todas Cidades</option></select><select id="filtroStatusMes" onchange="renderizar()"><option value="">Todos Status - Mês Atual</option><option value="PAGO">✅ Pagos</option><option value="PENDENTE">🟡 Pendentes / Em Atraso</option></select></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Nome</th><th>Cidade</th><th>Nascimento</th><th>Idade</th><th>Cargo</th><th>WhatsApp</th><th>Status Mês</th><th>Ações</th></tr></thead><tbody id="tbody"></tbody></table><p id="vazio" style="text-align:center;padding:20px;color:#888;display:none">Nenhum integrante ainda.</p></div>
+    </div>
+  </div>
+
+  <div id="aba2" style="display:none">
+    <div class="card">
+      <h2>💰 Controle de Mensalidade - R$ 70,00</h2>
+      <div class="dash">
+        <div class="kpi"><b id="kpiTotal">0</b><span>Total Integrantes</span></div>
+        <div class="kpi verde"><b id="kpiPagos">0</b><span>Pagos no Mês</span></div>
+        <div class="kpi vermelho"><b id="kpiAtraso">0</b><span>Em Atraso</span></div>
+        <div class="kpi laranja"><b id="kpiArrecadado">R$ 0</b><span>Arrecadado</span></div>
+        <div class="kpi"><b id="kpiAReceber">R$ 0</b><span>A Receber</span></div>
+      </div>
+      <div class="filtros">
+        <label style="display:flex;align-items:center;gap:8px;text-transform:none">📅 Mês: <input type="month" id="mesRef" onchange="renderizarMensalidade()" style="width:auto"></label>
+        <button class="btn btn-orange" onclick="marcarTodosPagos()">✅ Marcar Todos como Pagos</button>
+        <button class="btn btn-green" onclick="exportarExcel()">📥 Exportar Excel</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir</button>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Nome</th><th>Cidade</th><th>Mês</th><th>Valor</th><th>Status</th><th>Data Pagamento</th><th>Ação</th></tr></thead><tbody id="tbodyMensal"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="aba3" style="display:none">
+    <div class="card">
+      <h2>📊 Relatório Financeiro</h2>
+      <div class="dash">
+        <div class="kpi"><b id="kpiRelTotal">0</b><span>Integrantes</span></div>
+        <div class="kpi verde"><b id="kpiRelPagosAno">0</b><span>Pagamentos no Ano</span></div>
+        <div class="kpi laranja"><b id="kpiRelTotalAno">R$ 0</b><span>Arrecadado Ano</span></div>
+        <div class="kpi vermelho"><b id="kpiRelDevedores">0</b><span>Com Atraso</span></div>
+      </div>
+      <h2>🔴 Em Atraso - Cobrança</h2>
+      <div id="listaDevedores"></div>
+      <div class="btns"><button class="btn btn-green" onclick="exportarExcel()">📥 Exportar</button><button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir</button></div>
+    </div>
+  </div>
+  <footer><b>VEIOS DAS ESTRADA MC</b> • Gestão Financeira • Desde 2016 • V1 AZUL</footer>
+</div>
+
+<div class="modal-overlay" id="modalEditar"><div class="modal"><h3>✏️ Editar Integrante</h3><input type="hidden" id="editId"><label>👤 Nome</label><input type="text" id="editNome"><label>🏙️ Cidade</label><input type="text" id="editCidade"><label>🎂 Nascimento</label><input type="date" id="editNascimento"><label>📱 WhatsApp</label><input type="text" id="editTelefone"><label>🏍️ Cargo</label><select id="editCargo"><option value="Membro">Membro</option><option value="Presidente">Presidente</option><option value="Vice-Presidente">Vice-Presidente</option><option value="Diretor Financeiro">Diretor Financeiro</option><option value="Sub-Diretor Financeiro">Sub-Diretor Financeiro</option><option value="Secretário">Secretário</option><option value="Diretor de Eventos">Diretor de Eventos</option><option value="Road Captain">Road Captain</option></select><div class="btns"><button class="btn btn-green" onclick="salvarEdicao()">💾 Salvar</button><button class="btn btn-limpar" onclick="fecharEditar()">Cancelar</button></div></div></div>
+
+<div class="modal-overlay" id="modalPagamento"><div class="modal"><h3>💰 Dar Baixa - Pagamento</h3><p id="pagNome" style="margin-bottom:12px;color:#333"></p><label>📅 Data em que pagou *</label><input type="date" id="dataPagamento"><input type="hidden" id="pagId"><div class="btns"><button class="btn btn-green" onclick="confirmarPagamento()">✅ Confirmar Pagamento</button><button class="btn btn-limpar" onclick="fecharPagamento()">Cancelar</button></div><p style="font-size:12px;color:#888;margin-top:10px">A data já vem com hoje, mas você pode alterar para a data real que o membro pagou.</p></div></div>
+
+<script>
+const USUARIO_CORRETO = "veiosdaestrada";
+const SENHA_CORRETA = "mcveios2016";
+function fazerLogin(){
+  var u = document.getElementById('loginUsuario').value.trim().toLowerCase();
+  var s = document.getElementById('loginSenha').value;
+  if(u===USUARIO_CORRETO && s===SENHA_CORRETA){
+    sessionStorage.setItem('logado_veios','Veiosdaestrada');
+    document.getElementById('telaLogin').classList.add('escondido');
+    document.getElementById('nomeLogado').innerText='Veiosdaestrada';
+    document.getElementById('erroLogin').style.display='none';
+  } else {
+    document.getElementById('erroLogin').style.display='block';
+    document.getElementById('loginSenha').value='';
+  }
+}
+function sair(){ sessionStorage.removeItem('logado_veios'); location.reload(); }
+window.addEventListener('load', function(){
+  var logado = sessionStorage.getItem('logado_veios');
+  if(logado){ document.getElementById('telaLogin').classList.add('escondido'); document.getElementById('nomeLogado').innerText=logado; }
+});
+
+var VALOR = 70;
+var integrantes = JSON.parse(localStorage.getItem('veios_integrantes')||'[]');
+var pagamentos = JSON.parse(localStorage.getItem('veios_pagamentos')||'{}');
+var mesRef = new Date().toISOString().slice(0,7);
+document.getElementById('mesRef').value = mesRef;
+document.getElementById('dataEntrada').value = new Date().toISOString().split('T')[0];
+
+function nomeMes(ym){
+  var p = ym.split('-');
+  var meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  return meses[parseInt(p[1])-1]+' '+p[0];
+}
+function idade(nasc){
+  if(!nasc) return '-';
+  var hoje = new Date(); var n = new Date(nasc+'T00:00:00');
+  var i = hoje.getFullYear()-n.getFullYear();
+  var m = hoje.getMonth()-n.getMonth();
+  if(m<0 || (m===0 && hoje.getDate()<n.getDate())) i--;
+  return i+' anos';
+}
+function statusDo(id, mes){
+  var k = id+'-'+mes;
+  if(pagamentos[k] && pagamentos[k].status) return pagamentos[k].status;
+  return 'PENDENTE';
+}
+function trocarAba(n){
+  document.getElementById('aba1').style.display = n===1?'block':'none';
+  document.getElementById('aba2').style.display = n===2?'block':'none';
+  document.getElementById('aba3').style.display = n===3?'block':'none';
+  document.getElementById('tabBtn1').classList.toggle('ativa',n===1);
+  document.getElementById('tabBtn2').classList.toggle('ativa',n===2);
+  document.getElementById('tabBtn3').classList.toggle('ativa',n===3);
+  if(n===2) renderizarMensalidade();
+  if(n===3) renderizarRelatorio();
+}
+function salvarIntegrante(){
+  var nome=document.getElementById('nome').value.trim();
+  var cidade=document.getElementById('cidade').value.trim();
+  var nascimento=document.getElementById('nascimento').value;
+  var telefone=document.getElementById('telefone').value.trim();
+  var cargo=document.getElementById('cargo').value;
+  var dataEntrada=document.getElementById('dataEntrada').value;
+  if(!nome||!cidade||!nascimento){ alert('Preencha: Nome, Cidade e Nascimento'); return; }
+  integrantes.unshift({id:Date.now(), nome:nome, cidade:cidade, nascimento:nascimento, telefone:telefone, cargo:cargo, dataEntrada:dataEntrada});
+  localStorage.setItem('veios_integrantes',JSON.stringify(integrantes));
+  limparForm(); renderizar(); alert('✅ '+nome+' cadastrado!');
+}
+function limparForm(){
+  document.getElementById('nome').value=''; document.getElementById('cidade').value=''; document.getElementById('nascimento').value=''; document.getElementById('telefone').value=''; document.getElementById('cargo').value='Membro';
+}
+function excluir(id){
+  var p = null;
+  for(var i=0;i<integrantes.length;i++){ if(integrantes[i].id===id) p=integrantes[i]; }
+  if(!p) return;
+  if(!confirm('Excluir '+p.nome+'?')) return;
+  integrantes = integrantes.filter(function(x){ return x.id!==id; });
+  var novas = {};
+  for(var k in pagamentos){ if(k.indexOf(id+'-')!==0) novas[k]=pagamentos[k]; }
+  pagamentos = novas;
+  localStorage.setItem('veios_integrantes',JSON.stringify(integrantes));
+  localStorage.setItem('veios_pagamentos',JSON.stringify(pagamentos));
+  renderizar(); renderizarMensalidade(); renderizarRelatorio();
+}
+function abrirEditar(id){
+  var p=null; for(var i=0;i<integrantes.length;i++){ if(integrantes[i].id===id) p=integrantes[i]; }
+  if(!p) return;
+  document.getElementById('editId').value=p.id;
+  document.getElementById('editNome').value=p.nome;
+  document.getElementById('editCidade').value=p.cidade;
+  document.getElementById('editNascimento').value=p.nascimento;
+  document.getElementById('editTelefone').value=p.telefone||'';
+  document.getElementById('editCargo').value=p.cargo||'Membro';
+  document.getElementById('modalEditar').classList.add('aberto');
+}
+function fecharEditar(){ document.getElementById('modalEditar').classList.remove('aberto'); }
+function salvarEdicao(){
+  var id=Number(document.getElementById('editId').value);
+  for(var i=0;i<integrantes.length;i++){
+    if(integrantes[i].id===id){
+      integrantes[i].nome=document.getElementById('editNome').value.trim();
+      integrantes[i].cidade=document.getElementById('editCidade').value.trim();
+      integrantes[i].nascimento=document.getElementById('editNascimento').value;
+      integrantes[i].telefone=document.getElementById('editTelefone').value.trim();
+      integrantes[i].cargo=document.getElementById('editCargo').value;
+    }
+  }
+  localStorage.setItem('veios_integrantes',JSON.stringify(integrantes));
+  fecharEditar(); renderizar(); renderizarMensalidade();
+}
+document.getElementById('modalEditar').addEventListener('click', function(e){ if(e.target.id==='modalEditar') fecharEditar(); });
+document.getElementById('modalPagamento').addEventListener('click', function(e){ if(e.target.id==='modalPagamento') fecharPagamento(); });
+
+function alternarPagamento(id){
+  mesRef = document.getElementById('mesRef').value;
+  var atual = statusDo(id, mesRef);
+  if(atual==='PAGO'){
+    if(!confirm('Marcar como NÃO PAGO / EM ATRASO?')) return;
+    var chave = id+'-'+mesRef;
+    pagamentos[chave] = {status:'PENDENTE', data:''};
+    localStorage.setItem('veios_pagamentos',JSON.stringify(pagamentos));
+    renderizar(); renderizarMensalidade(); renderizarRelatorio();
+    return;
+  }
+  var p=null; for(var i=0;i<integrantes.length;i++){ if(integrantes[i].id===id) p=integrantes[i]; }
+  if(!p) return;
+  document.getElementById('pagId').value = id;
+  document.getElementById('pagNome').innerHTML = '<b>'+p.nome+'</b> - '+p.cidade+' - '+nomeMes(mesRef)+' - <b>R$ 70,00</b>';
+  document.getElementById('dataPagamento').value = new Date().toISOString().split('T')[0];
+  document.getElementById('modalPagamento').classList.add('aberto');
+}
+function fecharPagamento(){ document.getElementById('modalPagamento').classList.remove('aberto'); }
+function confirmarPagamento(){
+  var id = Number(document.getElementById('pagId').value);
+  var dataPag = document.getElementById('dataPagamento').value;
+  if(!dataPag){ alert('Escolha a data do pagamento'); return; }
+  mesRef = document.getElementById('mesRef').value;
+  var chave = id+'-'+mesRef;
+  pagamentos[chave] = {status:'PAGO', data:dataPag};
+  localStorage.setItem('veios_pagamentos',JSON.stringify(pagamentos));
+  fecharPagamento();
+  renderizar(); renderizarMensalidade(); renderizarRelatorio();
+  alert('✅ Pagamento registrado em '+dataPag.split('-').reverse().join('/'));
+}
+function marcarTodosPagos(){
+  if(!confirm('Marcar TODOS como PAGOS em '+nomeMes(mesRef)+'?')) return;
+  var hoje = new Date().toISOString().split('T')[0];
+  for(var i=0;i<integrantes.length;i++){
+    pagamentos[integrantes[i].id+'-'+mesRef] = {status:'PAGO', data:hoje};
+  }
+  localStorage.setItem('veios_pagamentos',JSON.stringify(pagamentos));
+  renderizar(); renderizarMensalidade();
+}
+function renderizar(){
+  var busca=document.getElementById('busca').value.toLowerCase();
+  var filtroCidade=document.getElementById('filtroCidade').value;
+  var filtroStatus=document.getElementById('filtroStatusMes').value;
+  var cidades=[];
+  for(var i=0;i<integrantes.length;i++){ if(cidades.indexOf(integrantes[i].cidade)===-1) cidades.push(integrantes[i].cidade); }
+  cidades.sort();
+  var sel=document.getElementById('filtroCidade'); var v=sel.value;
+  var opt='<option value="">Todas Cidades</option>';
+  for(var c=0;c<cidades.length;c++){ opt+='<option value="'+cidades[c]+'">'+cidades[c]+'</option>'; }
+  sel.innerHTML=opt;
+  if(cidades.indexOf(v)!==-1) sel.value=v;
+  mesRef=document.getElementById('mesRef').value;
+  document.getElementById('mesAtual').innerText=nomeMes(mesRef).toUpperCase();
+  var filtrados = integrantes.filter(function(p){
+    var okCidade = !filtroCidade || p.cidade===filtroCidade;
+    var okStatus = !filtroStatus || statusDo(p.id, mesRef)===filtroStatus;
+    var okBusca = p.nome.toLowerCase().indexOf(busca)>=0 || p.cidade.toLowerCase().indexOf(busca)>=0;
+    return okCidade && okStatus && okBusca;
+  });
+  document.getElementById('countAba1').innerText=integrantes.length;
+  document.getElementById('countAba2').innerText=integrantes.length;
+  document.getElementById('countAba3').innerText=integrantes.length;
+  var mesNum = parseInt(mesRef.split('-')[1]);
+  var aniv = integrantes.filter(function(p){ return parseInt(p.nascimento.split('-')[1])===mesNum; });
+  var divAniv = document.getElementById('aniversariantes');
+  if(aniv.length){
+    var h='<div class="aniver">🎂 <b>'+aniv.length+' aniversariante(s) em '+nomeMes(mesRef)+':</b><br>';
+    for(var a=0;a<aniv.length;a++){ h+='🎉 Dia '+aniv[a].nascimento.split('-')[2]+' - <b>'+aniv[a].nome+'</b> ('+aniv[a].cidade+')<br>'; }
+    h+='</div>'; divAniv.innerHTML=h;
+  } else { divAniv.innerHTML='<p style="color:#888;margin-bottom:15px">Nenhum aniversariante neste mês.</p>'; }
+  document.getElementById('vazio').style.display = filtrados.length ? 'none':'block';
+  var html='';
+  for(var j=0;j<filtrados.length;j++){
+    var p=filtrados[j]; var st=statusDo(p.id, mesRef);
+    html+='<tr><td><b>'+p.nome+'</b><br><small>'+p.cargo+'</small></td><td>'+p.cidade+'</td><td>'+p.nascimento.split('-').reverse().join('/')+'</td><td>'+idade(p.nascimento)+'</td><td>'+p.cargo+'</td><td>'+(p.telefone||'-')+'</td><td><span class="tag '+(st==='PAGO'?'tag-pago':'tag-atraso')+'">'+(st==='PAGO'?'✅ PAGO':'🔴 EM ATRASO')+'</span></td><td><button class="acao" style="background:#d6ffd6" onclick="alternarPagamento('+p.id+')">'+(st==='PAGO'?'↩ Desfazer':'✅ Dar Baixa')+'</button><button class="acao" style="background:#cfe0ff" onclick="abrirEditar('+p.id+')">✏️ Editar</button><button class="acao" style="background:#ffdddd" onclick="excluir('+p.id+')">🗑️</button></td></tr>';
+  }
+  document.getElementById('tbody').innerHTML=html;
+}
+function renderizarMensalidade(){
+  mesRef=document.getElementById('mesRef').value;
+  var pagos=0; for(var i=0;i<integrantes.length;i++){ if(statusDo(integrantes[i].id, mesRef)==='PAGO') pagos++; }
+  var atraso=integrantes.length-pagos;
+  document.getElementById('kpiTotal').innerText=integrantes.length;
+  document.getElementById('kpiPagos').innerText=pagos;
+  document.getElementById('kpiAtraso').innerText=atraso;
+  document.getElementById('kpiArrecadado').innerText='R$ '+(pagos*VALOR).toFixed(2).replace('.',',');
+  document.getElementById('kpiAReceber').innerText='R$ '+(atraso*VALOR).toFixed(2).replace('.',',');
+  document.getElementById('mesAtual').innerText=nomeMes(mesRef).toUpperCase();
+  var html='';
+  for(var j=0;j<integrantes.length;j++){
+    var p=integrantes[j]; var st=statusDo(p.id, mesRef); var pag=pagamentos[p.id+'-'+mesRef];
+    html+='<tr><td><b>'+p.nome+'</b></td><td>'+p.cidade+'</td><td>'+nomeMes(mesRef)+'</td><td><b>R$ 70,00</b></td><td><span class="tag '+(st==='PAGO'?'tag-pago':'tag-atraso')+'">'+(st==='PAGO'?'✅ PAGO':'🔴 EM ATRASO')+'</span></td><td>'+(pag && pag.data ? pag.data.split('-').reverse().join('/') : '-')+'</td><td><button class="acao" style="background:'+(st==='PAGO'?'#ffdddd':'#d6ffd6')+'" onclick="alternarPagamento('+p.id+')">'+(st==='PAGO'?'↩ Desfazer':'✅ Marcar Pago')+'</button></td></tr>';
+  }
+  document.getElementById('tbodyMensal').innerHTML=html;
+  renderizar();
+}
+function renderizarRelatorio(){
+  var ano=mesRef.split('-')[0];
+  var totalPagAno=0, totalValorAno=0;
+  for(var k in pagamentos){ if(pagamentos[k].status==='PAGO' && k.indexOf(ano)!==-1){ totalPagAno++; totalValorAno+=VALOR; } }
+  var devedores = integrantes.filter(function(p){ return statusDo(p.id, mesRef)!=='PAGO'; });
+  document.getElementById('kpiRelTotal').innerText=integrantes.length;
+  document.getElementById('kpiRelPagosAno').innerText=totalPagAno;
+  document.getElementById('kpiRelTotalAno').innerText='R$ '+totalValorAno.toFixed(2).replace('.',',');
+  document.getElementById('kpiRelDevedores').innerText=devedores.length;
+  var div=document.getElementById('listaDevedores');
+  if(devedores.length){
+    var h='';
+    for(var i=0;i<devedores.length;i++){ h+='<div style="padding:12px;border-bottom:1px solid #eee">🔴 <b>'+devedores[i].nome+'</b> - '+devedores[i].cidade+' - '+(devedores[i].telefone||'Sem telefone')+' - Deve: <b>R$ 70,00</b> ('+nomeMes(mesRef)+') <button class="acao" style="background:#d6ffd6" onclick="alternarPagamento('+devedores[i].id+')">✅ Dar Baixa</button></div>'; }
+    div.innerHTML=h;
+  } else { div.innerHTML='<p style="color:green;padding:12px">✅ Ninguém em atraso!</p>'; }
+}
+function exportarExcel(){
+  if(!integrantes.length){ alert('Nenhum integrante'); return; }
+  var csv='Nome;Cidade;Nascimento;Idade;Cargo;Telefone;Data Entrada;Mes Referencia;Status;Valor;Data Pagamento\n';
+  mesRef=document.getElementById('mesRef').value;
+  for(var i=0;i<integrantes.length;i++){
+    var p=integrantes[i]; var st=statusDo(p.id, mesRef); var pag=pagamentos[p.id+'-'+mesRef];
+    csv+=p.nome+';'+p.cidade+';'+p.nascimento+';'+idade(p.nascimento)+';'+p.cargo+';'+(p.telefone||'')+';'+(p.dataEntrada||'')+';'+nomeMes(mesRef)+';'+st+';70,00;'+(pag && pag.data ? pag.data : '')+'\n';
+  }
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='veios_financeiro_'+mesRef+'.csv'; a.click();
+}
+renderizar(); renderizarMensalidade(); renderizarRelatorio();
+</script>
+</body>
+</html>
